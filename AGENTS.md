@@ -5,10 +5,11 @@ Guidance for AI agents working in this repository.
 ## What this is
 
 A single Cloudflare Worker that posts Epic Games Store's weekly free games to a
-Discord webhook on a cron trigger. Seven source files, no npm dependencies at
-runtime, no framework, one test file. It does call four services: Epic's
+Discord webhook on a cron trigger. Eight source files, no npm dependencies at
+runtime, no framework, one test file. It does call five services: Epic's
 promotions API, the Cloudflare Images binding (draws the embed image), the
-jsdelivr CDN (the image's font), and the Discord webhook.
+jsdelivr CDN (the image's font), the Discord webhook, and a D1 database (the
+giveaway history).
 
 This project does not need a router, a logger, a DI container, or an HTTP client
 library. If a change seems to call for one, it is probably the wrong change.
@@ -77,6 +78,8 @@ re-enabling either.
 | `src/discord.ts`         | Build the embed, POST to the webhook                    |
 | `src/webp.ts`            | Build the WebP attached to the embed, splice animations |
 | `src/collage.ts`         | Draw the collage and slideshow frames in the binding    |
+| `src/history.ts`         | Record each run's giveaways in D1, after the post       |
+| `migrations/`            | D1 schema (`wrangler d1 migrations apply`)              |
 | `src/webp.test.ts`       | Tests for `buildImage()` against a fake binding         |
 | `src/constants.ts`       | Values used by more than one module                     |
 | `src/types.ts`           | Types used by more than one module                      |

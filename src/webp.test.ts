@@ -95,6 +95,22 @@ function game(
     startDate: "2026-11-26T16:00:00.000Z",
     endDate: "2026-12-03T16:00:00.000Z",
     price: 1999,
+    details: {
+      offerId: null,
+      namespace: null,
+      slug: null,
+      seller: null,
+      developer: null,
+      publisher: null,
+      offerType: null,
+      description: null,
+      imageWide: null,
+      imageTall: null,
+      categories: [],
+      tags: [],
+      priceRaw: 1999,
+      currency: "USD",
+    },
   };
 }
 
