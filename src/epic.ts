@@ -1,5 +1,5 @@
 import { FREE_GAMES_PAGE_URL } from "./constants.js";
-import type { FreeGame } from "./types.js";
+import type { FreeGame, GameDetails } from "./types.js";
 
 const FREE_GAMES_URL =
   "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions";
@@ -213,6 +213,40 @@ function pickImage(
   return images[0]?.url ?? null;
 }
 
+/** The https URL of one key image type, with no fallback to another type. */
+function keyImage(el: Element, type: KeyImageType): string | null {
+  const hit = el.keyImages?.find(
+    (img) => img?.type === type && img.url?.startsWith("https://"),
+  );
+  return hit?.url ?? null;
+}
+
+/**
+ * The catalog facts kept for history. Copied as Epic sends them: nothing here
+ * feeds the post, so nothing needs checking beyond the types.
+ */
+function gameDetails(el: Element, slug: string | null): GameDetails {
+  const attr = (key: string) =>
+    el.customAttributes?.find((a) => a?.key === key)?.value ?? null;
+  const total = el.price?.totalPrice;
+  return {
+    offerId: el.id ?? null,
+    namespace: el.namespace ?? null,
+    slug,
+    seller: el.seller?.name ?? null,
+    developer: attr("developerName"),
+    publisher: attr("publisherName"),
+    offerType: el.offerType ?? null,
+    description: el.description ?? null,
+    imageWide: keyImage(el, "OfferImageWide"),
+    imageTall: keyImage(el, "OfferImageTall"),
+    categories: (el.categories ?? []).flatMap((c) => c?.path ?? []),
+    tags: (el.tags ?? []).flatMap((t) => t?.id ?? []),
+    priceRaw: total?.originalPrice ?? null,
+    currency: total?.currencyCode ?? null,
+  };
+}
+
 /**
  * What the game normally costs in US cents, or null when Epic doesn't say.
  *
@@ -345,6 +379,7 @@ export async function fetchFreeGames(
       startDate: window?.startDate ?? null,
       endDate: window?.endDate ?? null,
       price: listPrice(el),
+      details: gameDetails(el, slug),
     });
   }
 

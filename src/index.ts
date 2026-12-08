@@ -1,9 +1,11 @@
 import { fetchFreeGames } from "./epic.js";
 import { sendToDiscord } from "./discord.js";
+import { recordHistory } from "./history.js";
 
 export interface Env {
   DISCORD_WEBHOOK_URL: string;
   IMAGES: ImagesBinding;
+  DB: D1Database;
 }
 
 async function run(env: Env, now: Date): Promise<Response> {
@@ -30,7 +32,16 @@ async function run(env: Env, now: Date): Promise<Response> {
     return new Response("No free games found.", { status: 200 });
   }
 
-  await sendToDiscord(env.DISCORD_WEBHOOK_URL, games, env.IMAGES);
+  // sendToDiscord() throws whenever the post did not go out. History is
+  // written after the attempt either way, and the original error still
+  // propagates; recordHistory() never throws over it.
+  let postOk = false;
+  try {
+    await sendToDiscord(env.DISCORD_WEBHOOK_URL, games, env.IMAGES);
+    postOk = true;
+  } finally {
+    await recordHistory(env.DB, games, postOk);
+  }
 
   const titles = games.map((g) => g.title).join(", ");
   console.log(`Posted ${games.length} free game(s): ${titles}`);
